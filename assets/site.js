@@ -7,6 +7,7 @@
       today: "Heute", tomorrow: "Morgen", inDays: function (n) { return "In " + n + " Tagen"; },
       inWeeks: function (n) { return "In " + n + " Wochen"; },
       noEvents: 'Gerade steht kein Termin fest. Neue kommen zuerst in die <a href="https://chat.whatsapp.com/FjeicaFArV1JHYoMaVckRW?mode=gi_t" target="_blank" rel="noopener">WhatsApp-Gruppe</a>.',
+      pastMore: "Worum es ging",
       toLight: "Helles Design", toDark: "Dunkles Design",
       name: "Wie dürfen wir dich nennen?",
       email: "Bitte eine E-Mail-Adresse, unter der wir antworten können.",
@@ -21,6 +22,7 @@
       today: "Today", tomorrow: "Tomorrow", inDays: function (n) { return "In " + n + " days"; },
       inWeeks: function (n) { return "In " + n + " weeks"; },
       noEvents: 'Nothing scheduled right now. New dates go to the <a href="https://chat.whatsapp.com/FjeicaFArV1JHYoMaVckRW?mode=gi_t" target="_blank" rel="noopener">WhatsApp group</a> first.',
+      pastMore: "What it was about",
       toLight: "Light theme", toDark: "Dark theme",
       name: "What should we call you?",
       email: "Please enter an email address we can reply to.",
@@ -80,12 +82,66 @@
   // "in 14 Tagen" statt nur eines Datums: Wie weit weg etwas ist, rechnet
   // niemand gern im Kopf. Gezählt wird in Berliner Kalendertagen, ab 30 Tagen
   // in gerundeten Wochen. Am Tag nach dem Termin verschwindet die Karte aus
-  // "Als Nächstes"; in den Rückblick kommt sie weiterhin von Hand.
+  // "Als Nächstes" und wandert automatisch oben in die "Vergangenen Events"
+  // (archiveCard). Wer später Fotos ergänzt, schreibt den Eintrag von Hand und
+  // gibt ihm data-for="<id der Karte>" – dann überspringt archiveCard ihn.
+  function archiveCard(card) {
+    var list = document.querySelector("#rueckblick .talks");
+    var title = card.querySelector("h3");
+    if (!list || !title || list.querySelector('[data-for="' + title.id + '"]')) return;
+    var row = document.createElement("div");
+    row.className = "row";
+    var date = card.querySelector(".date");
+    var d = document.createElement("div");
+    d.className = "date";
+    d.innerHTML = date.querySelector("b").outerHTML + date.querySelector("span").outerHTML;
+    var body = document.createElement("div");
+    body.className = "row-body";
+    var facts = card.querySelectorAll(".facts li span");
+    var where = document.createElement("p");
+    where.className = "where";
+    where.textContent = facts[1] ? facts[1].textContent.replace(/\s*·\s*(Raum folgt|Room tbc)$/, "") : "";
+    ["series", "h3", "speaker"].forEach(function (sel) {
+      var el = card.querySelector(sel === "h3" ? "h3" : "." + sel);
+      if (el) body.appendChild(el.cloneNode(true));
+    });
+    if (where.textContent) body.appendChild(where);
+    row.appendChild(d);
+    row.appendChild(body);
+    var ring = card.querySelector(".next-side .ring");
+    if (ring) row.appendChild(ring.cloneNode(true));
+    var art = document.createElement("article");
+    art.className = "talk";
+    art.dataset.for = title.id;
+    art.setAttribute("aria-labelledby", title.id);
+    art.appendChild(row);
+    var abstract = card.querySelector(".abstract");
+    if (abstract) {
+      var more = document.createElement("details");
+      more.className = "talk-more";
+      var sum = document.createElement("summary");
+      sum.textContent = T.pastMore;
+      var wrap = document.createElement("div");
+      wrap.className = "talk-more-body";
+      var tb = document.createElement("div");
+      tb.className = "talk-body";
+      var tt = document.createElement("div");
+      tt.className = "talk-text";
+      tt.innerHTML = abstract.innerHTML;
+      tb.appendChild(tt);
+      wrap.appendChild(tb);
+      more.appendChild(sum);
+      more.appendChild(wrap);
+      art.appendChild(more);
+    }
+    list.insertBefore(art, list.firstChild);
+  }
+
   document.querySelectorAll("[data-countdown]").forEach(function (label) {
     var now = new Date();
     var todayIso = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(now);
     var card = label.closest(".next");
-    if (card && todayIso > label.dataset.until.slice(0, 10)) { card.remove(); return; }
+    if (card && todayIso > label.dataset.until.slice(0, 10)) { archiveCard(card); card.remove(); return; }
     var today = Date.parse(todayIso);
     var target = Date.parse(label.dataset.countdown.slice(0, 10));
     var days = Math.round((target - today) / 864e5);
