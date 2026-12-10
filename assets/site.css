@@ -399,6 +399,15 @@ section.block{padding-block:clamp(56px,8vw,104px) 0}
 .talk-body > .wide-row{grid-column:1/-1}
 @media (max-width:600px){ .shots{grid-template-columns:repeat(2,minmax(0,1fr))} }
 
+/* Eindrücke: ein großes Foto, vier kleine. Aus den Fotos der Abende, nur mit Menschen drauf. */
+.shots.mosaic li:first-child{grid-column:span 2;grid-row:span 2}
+.shots.mosaic li:first-child .shot,.shots.mosaic li:first-child .shot img{height:100%}
+.shots.mosaic li:first-child .shot img{aspect-ratio:auto}
+@media (max-width:600px){
+  .shots.mosaic li:first-child{grid-row:auto}
+  .shots.mosaic li:first-child .shot img{aspect-ratio:4/3}
+}
+
 /* Vergangene Events: Kopfzeile immer, Fotos und Text auf Klick – die Seite war am Telefon über 9000 px lang. */
 .talk-more > summary{margin-top:-4px}
 .talk-more-body{display:flex;flex-direction:column;gap:clamp(16px,2.4vw,22px);padding-top:12px}

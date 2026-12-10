@@ -24,6 +24,8 @@ The Berlin Psychedelic Science Association (BPSA) is a student group with an ope
 - Talks mostly take place at HU Berlin, Campus Nord, Philippstraße 12, Haus 4, Hörsaal 4. The exact place is always stated per talk.
 - Talks are in German or English depending on the speaker. Some are streamed on Zoom; the link goes out through the WhatsApp group.
 - The WhatsApp group is where the topic, changes and Zoom links arrive first. The site points there, with a QR code for visitors on a laptop.
+- Every WhatsApp link on the site points to `/whatsapp` (`whatsapp/index.html`), a redirect page. The invite link lives only there; if WhatsApp resets it, change it in that one file. The QR code image still encodes the raw invite link.
+- "Eindrücke" gallery (`#eindruecke`, before Partner): only photos with people in them, no empty-row halls, captions use the real numbers (about 30 and about 65).
 - Each talk has a poster made for Instagram and print. Recordings and photos go into the site's "Rückblick" (archive) afterwards.
 - Formats beyond talks: discussion, film club, social events.
 
